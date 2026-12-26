@@ -1,15 +1,11 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("Groovy parameter and member highlighting", () => {
   let editor;
 
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-groovy");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.groovy"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-groovy", "source.groovy");
   });
-
-  afterEach(() => editor?.destroy());
 
   it("scopes untyped parameters, ordinary variables, member access and method references", async () => {
     editor.setText(
