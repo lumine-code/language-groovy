@@ -1,8 +1,10 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("groovy conservative indentation", () => {
   let editor;
   beforeEach(async () => {
     editor = null;
-    jasmine.useRealClock();
+
     await lumine.packages.activatePackage("language-groovy");
   });
   afterEach(() => editor?.destroy());
@@ -13,46 +15,46 @@ describe("groovy conservative indentation", () => {
     }
     editor.update({ autoIndent: true, tabLength: 2, softTabs: true });
     editor.setText(text);
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
   }
   describe("groovy", () => {
     it("indents Enter inside a block", async () => {
       await start("indentation.groovy", "void main() {\n}");
       editor.setCursorBufferPosition([0, Infinity]);
       await editor.insertNewline();
-      expect(editor.lineTextForBufferRow(1)).toBe("  ");
+      assert.equal(editor.lineTextForBufferRow(1), "  ");
     });
     it("dedents a typed closing brace", async () => {
       await start("indentation.groovy", "void main() {\n  run()\n  ");
       editor.setCursorBufferPosition([2, Infinity]);
       await editor.insertText("}", { autoIndent: true, autoDecreaseIndent: true });
       await editor.whenGrammarSettled();
-      expect(editor.lineTextForBufferRow(2)).toBe("}");
+      assert.equal(editor.lineTextForBufferRow(2), "}");
     });
     it("reindents a body and its closing delimiter once", async () => {
       await start("indentation.groovy", "void main() {\nrun()\n}");
       await editor.autoIndentBufferRows(0, 2);
-      expect(editor.getText()).toBe("void main() {\n  run()\n}");
+      assert.equal(editor.getText(), "void main() {\n  run()\n}");
     });
     it("does not add indent after a complete one-line block or delimiters in a comment", async () => {
       for (const text of ["void main() { run() }", "// { [ ("]) {
         await start("indentation.groovy", text);
         editor.moveToEndOfLine();
         await editor.insertNewline();
-        expect(editor.lineTextForBufferRow(1)).toBe("");
+        assert.equal(editor.lineTextForBufferRow(1), "");
       }
     });
     it("preserves multiline literal whitespace during reindent", async () => {
       const source = "def value = '''first\n      { [ (\n  last'''";
       await start("indentation.groovy", source);
       await editor.autoIndentBufferRows(0, editor.getLastBufferRow());
-      expect(editor.getText()).toBe(source);
+      assert.equal(editor.getText(), source);
     });
     it("preserves multiline comment interiors during reindent", async () => {
       const source = "/* first\n      { [ (\n  last */";
       await start("indentation.groovy", source);
       await editor.autoIndentBufferRows(0, editor.getLastBufferRow());
-      expect(editor.getText()).toBe(source);
+      assert.equal(editor.getText(), source);
     });
   });
 });
